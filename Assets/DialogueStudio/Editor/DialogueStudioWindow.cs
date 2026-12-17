@@ -74,6 +74,7 @@ namespace DialogueStudio
             
             Button loadButton = new Button();
             loadButton.text = "Load";
+            loadButton.clicked += LoadProject;
             header.Add(loadButton);
 
             root.Add(header);
@@ -293,6 +294,35 @@ namespace DialogueStudio
             AssetDatabase.SaveAssets();
             
             Debug.Log($"Dialogue Project '{_currentProject.projectName}' saved successfully.");
+        }
+        
+        private void LoadProject()
+        {
+            // - Open a file selection window
+            string absolutePath = EditorUtility.OpenFilePanel("Load Dialogue Project", Application.dataPath, "asset");
+
+            // - Stop if the user cancels
+            if (string.IsNullOrEmpty(absolutePath))
+                return;
+
+            // - Convert the absolute path to a Unity asset path
+            string assetPath = "Assets" + absolutePath.Substring(Application.dataPath.Length);
+            
+            
+            DialogueProject loadedProject = AssetDatabase.LoadAssetAtPath<DialogueProject>(assetPath);
+
+            // - Check if the selected asset is a Dialogue Project
+            if (loadedProject == null)
+            {
+                EditorUtility.DisplayDialog("Invalid Project", "The selected file is not a valid Dialogue Studio Project.", "OK");
+                return;
+            }
+
+            // - Set the loaded project as the active project
+            SetCurrentProject(loadedProject);
+            Selection.activeObject = loadedProject;
+            
+            Debug.Log($"Dialogue Project '{loadedProject.projectName}' loaded successfully.");
         }
     }
 }
