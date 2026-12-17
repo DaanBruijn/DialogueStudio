@@ -245,30 +245,39 @@ namespace DialogueStudio
         // - Build the right inspector panel
         private void BuildRightPanel(VisualElement panel)
         {
-            // - Build the character editor
+            // - Create a vertical scroll view
+            ScrollView inspectorScrollView = new ScrollView(ScrollViewMode.Vertical);
+            inspectorScrollView.style.flexGrow = 1;
+            inspectorScrollView.style.flexShrink = 1;
+            inspectorScrollView.style.minWidth = 0;
+
+            // - Build the character edittor
             BuildCharacterEditor();
 
             // - Add the character editor to the inspector
-            panel.Add(_characterEditorContainer);
+            inspectorScrollView.Add(_characterEditorContainer);
 
             // - Character settings placeholders
-            panel.Add(CreatePlaceholder("Scale"));
-            panel.Add(CreatePlaceholder("Expression"));
+            inspectorScrollView.Add(CreatePlaceholder("Scale"));
+            inspectorScrollView.Add(CreatePlaceholder("Expression"));
 
             // - Dialogue box settings
-            AddSectionTitle(panel, "Dialogue Box");
-            panel.Add(CreatePlaceholder("Frame Style"));
-            panel.Add(CreatePlaceholder("Background Color"));
-            panel.Add(CreatePlaceholder("Opacity"));
+            AddSectionTitle(inspectorScrollView, "Dialogue Box");
+            inspectorScrollView.Add(CreatePlaceholder("Frame Style"));
+            inspectorScrollView.Add(CreatePlaceholder("Background Color"));
+            inspectorScrollView.Add(CreatePlaceholder("Opacity"));
 
             // - Text settings
-            AddSectionTitle(panel, "Text Settings");
-            panel.Add(CreatePlaceholder("Font"));
-            panel.Add(CreatePlaceholder("Font Size"));
-            panel.Add(CreatePlaceholder("Text Color"));
+            AddSectionTitle(inspectorScrollView, "Text Settings");
+            inspectorScrollView.Add(CreatePlaceholder("Font"));
+            inspectorScrollView.Add(CreatePlaceholder("Font Size"));
+            inspectorScrollView.Add(CreatePlaceholder("Text Color"));
+
+            // - Add scroll view to inspector panel
+            panel.Add(inspectorScrollView);
         }
 
-        // - reusable section title
+        // - resable section title
         private void AddSectionTitle(VisualElement parent, string sectionName)
         {
             Label title = new Label(sectionName);
@@ -294,6 +303,8 @@ namespace DialogueStudio
 
             Label label = new Label(text);
             label.style.fontSize = 11;
+            label.style.whiteSpace = WhiteSpace.Normal;
+            label.style.flexShrink = 1;
             container.Add(label);
 
             return container;
@@ -301,7 +312,7 @@ namespace DialogueStudio
         
         private void SetCurrentProject(DialogueProject project)
         {
-            // - Assign the active project
+            // - Asssign the active project
             _currentProject = project;
 
             // - Reset the unsaved changes status
@@ -598,6 +609,9 @@ namespace DialogueStudio
             
             // - Create the character name field
             TextField characterNameField = new TextField("Character Name");
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
             characterNameField.value = characterData.characterName ?? "";
 
             characterNameField.RegisterValueChangedCallback(evt =>
@@ -611,6 +625,9 @@ namespace DialogueStudio
 
             // - Create the character sprite field
             ObjectField characterSpriteField = new ObjectField("Character Sprite");
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
             characterSpriteField.objectType = typeof(Sprite);
             characterSpriteField.allowSceneObjects = false;
             characterSpriteField.value = characterData.characterSprite;
@@ -627,6 +644,9 @@ namespace DialogueStudio
 
             // - Create the profile picture field
             ObjectField profilePictureField = new ObjectField("Profile Picture");
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
             profilePictureField.objectType = typeof(Sprite);
             profilePictureField.allowSceneObjects = false;
             profilePictureField.value = characterData.profilePicture;
@@ -643,6 +663,9 @@ namespace DialogueStudio
 
             // - Create the character position field
             EnumField characterPositionField = new EnumField("Character Position", characterData.characterPosition);
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
 
             characterPositionField.RegisterValueChangedCallback(evt =>
             {
