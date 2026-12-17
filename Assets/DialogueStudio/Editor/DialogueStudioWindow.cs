@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 using System.IO;
@@ -16,6 +17,9 @@ namespace DialogueStudio
         // - Project information displayed in Headerr
         private Label _projectNameLabel;
         private Label _projectStatusLabel;
+        
+        // - Contaier for the character editor
+        private VisualElement _characterEditorContainer;
         
         // - Constants
         private const float MIN_WINDOW_WIDTH = 900f;
@@ -205,9 +209,13 @@ namespace DialogueStudio
         // - Build the right inspector panel
         private void BuildRightPanel(VisualElement panel)
         {
-            // - Character settings
-            AddSectionTitle(panel, "Character Settings");
-            panel.Add(CreatePlaceholder("Character Selection"));
+            // - Build the character editor
+            BuildCharacterEditor();
+
+            // - Add the character editor to the inspector
+            panel.Add(_characterEditorContainer);
+
+            // - Character settings placeholders
             panel.Add(CreatePlaceholder("Position"));
             panel.Add(CreatePlaceholder("Scale"));
             panel.Add(CreatePlaceholder("Expression"));
@@ -260,18 +268,21 @@ namespace DialogueStudio
         {
             // - Assign the active project
             _currentProject = project;
-            
-            // - Ensure the project has valid dialogue data
-            EnsureProjectData();
 
             // - Reset the unsaved changes status
             _hasUnsavedChanges = false;
+
+            // - Ensure the project has valid dialogue data
+            EnsureProjectData();
 
             // - Update the windowtitle
             titleContent = new GUIContent(_currentProject != null ? _currentProject.projectName : "Dialogue Studio");
 
             // - Update the project information
             UpdateProjectStatus();
+            
+            // - Refresh the character editor
+            RefreshCharacterEditor();
 
             // - Refresh the intterface
             rootVisualElement.MarkDirtyRepaint();
@@ -449,6 +460,121 @@ namespace DialogueStudio
                 EditorUtility.SetDirty(_currentProject);
                 _hasUnsavedChanges = true;
             }
+        }
+        
+        
+        private void BuildCharacterEditor()
+        {
+            // - Create the character editor container
+            _characterEditorContainer = new VisualElement();
+
+            // - Refresh the character editor content
+            RefreshCharacterEditor();
+        }
+        
+        private void RefreshCharacterEditor()
+        {
+            // - Check if the character editor exists
+            if (_characterEditorContainer == null)
+                return;
+
+            // - Clear the previous character editor content
+            _characterEditorContainer.Clear();
+            
+            AddSectionTitle(_characterEditorContainer, "Character Settings");
+
+            // - Check if a project is active
+            if (_currentProject == null)
+            {
+                _characterEditorContainer.Add(CreatePlaceholder("Open a Dialogue Project to edit characters."));
+                return;
+            }
+
+            // - Check if dialogue scenes are available
+            if (_currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
+            {
+                _characterEditorContainer.Add(CreatePlaceholder("No Dialogue Scene available."));
+                return;
+            }
+
+            // - Get the active dialogue scene
+            DialogueSceneData currentScene = _currentProject.dialogueScenes[0];
+            // - Check if character data exists
+            if (currentScene.character1 == null || currentScene.character2 == null)
+            {
+                EnsureProjectData();
+                currentScene = _currentProject.dialogueScenes[0];
+            }
+
+            // - Add character editor
+            _characterEditorContainer.Add(CreateCharacterEditor("Character 1", currentScene.character1));
+            _characterEditorContainer.Add(new VisualElement { style = { height = 12 } });
+            _characterEditorContainer.Add(CreateCharacterEditor("Character 2", currentScene.character2));
+        }
+        
+        private VisualElement CreateCharacterEditor(string characterTitle, DialogueCharacterData characterData)
+        {
+            // - Create the character container
+            VisualElement characterContainer = new VisualElement();
+
+            // - Add the character section title
+            AddSectionTitle(characterContainer, characterTitle);
+            
+            // - Create the character name field
+            TextField characterNameField = new TextField("Character Name");
+            characterNameField.value = characterData.characterName ?? "";
+
+            characterNameField.RegisterValueChangedCallback(evt =>
+            {
+                // - Updated and Marked as Modified
+                characterData.characterName = evt.newValue;
+                MarkProjectDirty();
+            });
+
+            characterContainer.Add(characterNameField);
+
+            // - Create the character sprite field
+            ObjectField characterSpriteField = new ObjectField("Character Sprite");
+            characterSpriteField.objectType = typeof(Sprite);
+            characterSpriteField.allowSceneObjects = false;
+            characterSpriteField.value = characterData.characterSprite;
+
+            characterSpriteField.RegisterValueChangedCallback(evt =>
+            {
+                // - Updated and Marked as Modified
+                characterData.characterSprite = evt.newValue as Sprite;
+                MarkProjectDirty();
+            });
+
+            characterContainer.Add(characterSpriteField);
+
+            // - Create the profile picture field
+            ObjectField profilePictureField = new ObjectField("Profile Picture");
+            profilePictureField.objectType = typeof(Sprite);
+            profilePictureField.allowSceneObjects = false;
+            profilePictureField.value = characterData.profilePicture;
+
+            profilePictureField.RegisterValueChangedCallback(evt =>
+            {
+                // - Updated and Marked as Modified
+                characterData.profilePicture = evt.newValue as Sprite;
+                MarkProjectDirty();
+            });
+
+            characterContainer.Add(profilePictureField);
+
+            // - Create the character position field
+            EnumField characterPositionField = new EnumField("Character Position", characterData.characterPosition);
+
+            characterPositionField.RegisterValueChangedCallback(evt =>
+            {
+                // - Updated and Marked as Modified
+                characterData.characterPosition = (CharacterPosition)evt.newValue;
+                MarkProjectDirty();
+            });
+
+            characterContainer.Add(characterPositionField);
+            return characterContainer;
         }
     }
 }
