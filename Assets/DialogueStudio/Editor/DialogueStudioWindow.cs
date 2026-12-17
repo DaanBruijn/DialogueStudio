@@ -10,6 +10,13 @@ namespace DialogueStudio
         // - Currently active dialogue project
         private DialogueProject _currentProject;
         
+        // - Tracks whether the active project has unsaved changes
+        private bool _hasUnsavedChanges;
+        
+        // - Project information displayed in Headerr
+        private Label _projectNameLabel;
+        private Label _projectStatusLabel;
+        
         // - Constants
         private const float MIN_WINDOW_WIDTH = 900f;
         private const float MIN_WINDOW_HEIGHT = 600f;
@@ -78,6 +85,17 @@ namespace DialogueStudio
             header.Add(loadButton);
 
             root.Add(header);
+            
+            // - Create project information labels
+            _projectNameLabel = new Label();
+            _projectStatusLabel = new Label();
+
+            // - Add project information to the header
+            header.Add(_projectNameLabel);
+            header.Add(_projectStatusLabel);
+
+            // - Update the displayed project information
+            UpdateProjectStatus();
         }
 
         // - Build the three main editor panels
@@ -243,15 +261,25 @@ namespace DialogueStudio
             // - Assign the active project
             _currentProject = project;
 
-            // - Update the window title
+            // - Reset the unsaved changes status
+            _hasUnsavedChanges = false;
+
+            // - Update the windowtitle
             titleContent = new GUIContent(_currentProject != null ? _currentProject.projectName : "Dialogue Studio");
 
-            // - Refresh the interface
+            // - Update the project information
+            UpdateProjectStatus();
+
+            // - Refresh the intterface
             rootVisualElement.MarkDirtyRepaint();
         }
         
         private void CreateNewProject()
         {
+            // - Check for unsaved changes before creating a new project
+            if (!ConfirmDiscardUnsavedChanges())
+                return;
+            
             // - Ask the user where to save the new project
             string assetPath = EditorUtility.SaveFilePanelInProject("Create Dialogue Project", "NewDialogueProject", "asset", "Choose a location for your new Dialogue Project.");
 
@@ -293,11 +321,21 @@ namespace DialogueStudio
             EditorUtility.SetDirty(_currentProject);
             AssetDatabase.SaveAssets();
             
+            // - Mark the project as saved
+            _hasUnsavedChanges = false;
+
+            // - Update the project information
+            UpdateProjectStatus();
+            
             Debug.Log($"Dialogue Project '{_currentProject.projectName}' saved successfully.");
         }
         
         private void LoadProject()
         {
+            // - Check for unsaved changes before loading another project
+            if (!ConfirmDiscardUnsavedChanges())
+                return;
+            
             // - Open a file selection window
             string absolutePath = EditorUtility.OpenFilePanel("Load Dialogue Project", Application.dataPath, "asset");
 
@@ -323,6 +361,46 @@ namespace DialogueStudio
             Selection.activeObject = loadedProject;
             
             Debug.Log($"Dialogue Project '{loadedProject.projectName}' loaded successfully.");
+        }
+        
+        private void UpdateProjectStatus()
+        {
+            // - Check if a project is currently active
+            if (_currentProject == null)
+            {
+                _projectNameLabel.text = "No Project Open";
+                _projectStatusLabel.text = "Not Saved";
+                return;
+            }
+
+            // - Display the active project name
+            _projectNameLabel.text = _currentProject.projectName;
+
+            // - Display the current save status
+            _projectStatusLabel.text = _hasUnsavedChanges ? "Unsaved Changes" : "All Changes Saved";
+        }
+        
+        private void MarkProjectDirty()
+        {
+            // - Stop if no project is active
+            if (_currentProject == null)
+                return;
+
+            // - Mark the project as having unssaved changes
+            _hasUnsavedChanges = true;
+
+            // - Update the displayed project status
+            UpdateProjectStatus();
+        }
+        
+        private bool ConfirmDiscardUnsavedChanges()
+        {
+            // - Continue immediately  if there are no unsaved changes
+            if (!_hasUnsavedChanges)
+                return true;
+
+            // - Ask the user wether unsaved changes can be discarted
+            return EditorUtility.DisplayDialog("Unsaved Changes", "This project contains unsaved changes. Do you want to continue without saving?", "Discard Changes", "Cancel");
         }
     }
 }
