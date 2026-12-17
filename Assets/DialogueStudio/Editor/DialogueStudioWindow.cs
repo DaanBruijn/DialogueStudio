@@ -17,6 +17,8 @@ namespace DialogueStudio
         // - Project information displayed in Headerr
         private Label _projectNameLabel;
         private Label _projectStatusLabel;
+        // - Project information container
+        private VisualElement _projectInfoContainer;
         
         // - Contaier for the character editor
         private VisualElement _characterEditorContainer;
@@ -61,49 +63,67 @@ namespace DialogueStudio
             BuildMainLayout(root);
         }
 
-        // - Build the top toolbar
+        // - Build the top toolbar / project information
         private void BuildHeader(VisualElement root)
         {
+            // - Create the main toolbar
             VisualElement header = new VisualElement();
-
             header.style.flexDirection = FlexDirection.Row;
             header.style.alignItems = Align.Center;
             header.style.height = 45;
-            header.style.marginBottom = 10;
-            
+            header.style.marginBottom = 5;
+
+            // - Add application title
             Label title = new Label("Dialogue Studio");
             title.style.fontSize = 20;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
             title.style.flexGrow = 1;
             header.Add(title);
-            
-            // - Buttons for the Header
+
+            // - Create New button
             Button newButton = new Button();
             newButton.text = "New";
             newButton.clicked += CreateNewProject;
             header.Add(newButton);
-            
+
+            // - Create Save button
             Button saveButton = new Button();
             saveButton.text = "Save";
             saveButton.clicked += SaveCurrentProject;
             header.Add(saveButton);
-            
+
+            // - Create Load button
             Button loadButton = new Button();
             loadButton.text = "Load";
             loadButton.clicked += LoadProject;
             header.Add(loadButton);
 
+            // - Add toolbar to root
             root.Add(header);
-            
+
+            // - Create project information container
+            _projectInfoContainer = new VisualElement();
+            _projectInfoContainer.style.flexDirection = FlexDirection.Row;
+            _projectInfoContainer.style.alignItems = Align.Center;
+            _projectInfoContainer.style.height = 30;
+            _projectInfoContainer.style.marginBottom = 10;
+
             // - Create project information labels
             _projectNameLabel = new Label();
+            _projectNameLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+            _projectNameLabel.style.marginRight = 10;
+
             _projectStatusLabel = new Label();
+            _projectStatusLabel.style.color = new Color(0.9f, 0.7f, 0.2f);
 
-            // - Add project information to the header
-            header.Add(_projectNameLabel);
-            header.Add(_projectStatusLabel);
+            // - Add labels to project information container
+            _projectInfoContainer.Add(_projectNameLabel);
+            _projectInfoContainer.Add(_projectStatusLabel);
 
-            // - Update the displayed project information
+            // - Add project information below toolbar
+            root.Add(_projectInfoContainer);
+
+            // - Update project information
             UpdateProjectStatus();
         }
 

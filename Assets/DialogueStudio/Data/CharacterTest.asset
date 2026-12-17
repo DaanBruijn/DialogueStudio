@@ -20,13 +20,13 @@ MonoBehaviour:
       characterName: Daan
       characterSprite: {fileID: 21300000, guid: 1b8b1cc0359dc2944ab30041f3a390bf, type: 3}
       profilePicture: {fileID: 0}
-      characterPosition: 0
+      characterPosition: 1
       characterScale: 1
     character2:
       characterName: Bella
       characterSprite: {fileID: 2410635517405602792, guid: 7fada4d43095d1d4cbd8267412d1417a, type: 3}
       profilePicture: {fileID: 0}
-      characterPosition: 1
+      characterPosition: 0
       characterScale: 1
     speakerName: 
     dialogueText: 
