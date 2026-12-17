@@ -21,6 +21,11 @@ namespace DialogueStudio
         // - Contaier for the character editor
         private VisualElement _characterEditorContainer;
         
+        // - Dialogue preview elements
+        private VisualElement _previewContainer;
+        private Image _character1PreviewImage;
+        private Image _character2PreviewImage;
+        
         // - Constants
         private const float MIN_WINDOW_WIDTH = 900f;
         private const float MIN_WINDOW_HEIGHT = 600f;
@@ -191,19 +196,30 @@ namespace DialogueStudio
             previewTitle.style.marginBottom = 10;
             panel.Add(previewTitle);
 
-            // - Create preview area
-            VisualElement preview = new VisualElement();
-            preview.style.flexGrow = 1;
-            preview.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f);
-            preview.style.justifyContent = Justify.Center;
-            preview.style.alignItems = Align.Center;
+            // - Create preview container
+            _previewContainer = new VisualElement();
+            _previewContainer.style.flexGrow = 1;
+            _previewContainer.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f);
+            _previewContainer.style.flexDirection = FlexDirection.Row;
+            _previewContainer.style.justifyContent = Justify.SpaceBetween;
+            _previewContainer.style.alignItems = Align.FlexEnd;
+            _previewContainer.style.paddingLeft = 30;
+            _previewContainer.style.paddingRight = 30;
 
-            // - Add preview placeholder
-            Label placeholder = new Label("Dialogue Preview");
-            placeholder.style.fontSize = 22;
-            placeholder.style.color = Color.white;
-            preview.Add(placeholder);
-            panel.Add(preview);
+            // - Create character 1 preview image
+            _character1PreviewImage = new Image();
+            _character1PreviewImage.scaleMode = ScaleMode.ScaleToFit;
+            _character1PreviewImage.style.width = 180;
+            _character1PreviewImage.style.height = 320;
+
+            // - Create character 2 preview image
+            _character2PreviewImage = new Image();
+            _character2PreviewImage.scaleMode = ScaleMode.ScaleToFit;
+            _character2PreviewImage.style.width = 180;
+            _character2PreviewImage.style.height = 320;
+
+            // - Add preview container
+            panel.Add(_previewContainer);
         }
 
         // - Build the right inspector panel
@@ -216,7 +232,6 @@ namespace DialogueStudio
             panel.Add(_characterEditorContainer);
 
             // - Character settings placeholders
-            panel.Add(CreatePlaceholder("Position"));
             panel.Add(CreatePlaceholder("Scale"));
             panel.Add(CreatePlaceholder("Expression"));
 
@@ -283,6 +298,7 @@ namespace DialogueStudio
             
             // - Refresh the character editor
             RefreshCharacterEditor();
+            RefreshPreview();
 
             // - Refresh the intterface
             rootVisualElement.MarkDirtyRepaint();
@@ -512,6 +528,46 @@ namespace DialogueStudio
             _characterEditorContainer.Add(CreateCharacterEditor("Character 2", currentScene.character2));
         }
         
+        // - Refresh the character preview
+        private void RefreshPreview()
+        {
+            // - Check if preview elements exist
+            if (_previewContainer == null || _character1PreviewImage == null || _character2PreviewImage == null)
+                return;
+            
+            _previewContainer.Clear();
+            
+            if (_currentProject == null || _currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
+                return;
+
+            // - Get the active dialogue scene
+            DialogueSceneData currentScene = _currentProject.dialogueScenes[0];
+
+            // - Check if character data exists
+            if (currentScene.character1 == null || currentScene.character2 == null)
+                return;
+
+            // - Assign character sprites
+            _character1PreviewImage.sprite = currentScene.character1.characterSprite;
+            _character2PreviewImage.sprite = currentScene.character2.characterSprite;
+
+            // - Show images only when a sprite is assigned
+            _character1PreviewImage.style.display = currentScene.character1.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+            _character2PreviewImage.style.display =currentScene.character2.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+
+            // - Add characters according to their positions
+            if (currentScene.character1.characterPosition == CharacterPosition.Right && currentScene.character2.characterPosition == CharacterPosition.Left)
+            {
+                _previewContainer.Add(_character2PreviewImage);
+                _previewContainer.Add(_character1PreviewImage);
+            }
+            else
+            {
+                _previewContainer.Add(_character1PreviewImage);
+                _previewContainer.Add(_character2PreviewImage);
+            }
+        }
+        
         private VisualElement CreateCharacterEditor(string characterTitle, DialogueCharacterData characterData)
         {
             // - Create the character container
@@ -544,6 +600,7 @@ namespace DialogueStudio
                 // - Updated and Marked as Modified
                 characterData.characterSprite = evt.newValue as Sprite;
                 MarkProjectDirty();
+                RefreshPreview();
             });
 
             characterContainer.Add(characterSpriteField);
@@ -559,6 +616,7 @@ namespace DialogueStudio
                 // - Updated and Marked as Modified
                 characterData.profilePicture = evt.newValue as Sprite;
                 MarkProjectDirty();
+                RefreshPreview();
             });
 
             characterContainer.Add(profilePictureField);
@@ -571,6 +629,7 @@ namespace DialogueStudio
                 // - Updated and Marked as Modified
                 characterData.characterPosition = (CharacterPosition)evt.newValue;
                 MarkProjectDirty();
+                RefreshPreview();
             });
 
             characterContainer.Add(characterPositionField);
