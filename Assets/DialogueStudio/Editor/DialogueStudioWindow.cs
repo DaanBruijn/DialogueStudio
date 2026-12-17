@@ -69,6 +69,7 @@ namespace DialogueStudio
             
             Button saveButton = new Button();
             saveButton.text = "Save";
+            saveButton.clicked += SaveCurrentProject;
             header.Add(saveButton);
             
             Button loadButton = new Button();
@@ -276,6 +277,22 @@ namespace DialogueStudio
             Selection.activeObject = newProject;
         
             AssetDatabase.Refresh();
+        }
+        
+        private void SaveCurrentProject()
+        {
+            // - Check if a project is currently active
+            if (_currentProject == null)
+            {
+                EditorUtility.DisplayDialog("No Project Open", "There is no active Dialogue Project to save.", "OK");
+                return;
+            }
+
+            // - Mark the project as modified
+            EditorUtility.SetDirty(_currentProject);
+            AssetDatabase.SaveAssets();
+            
+            Debug.Log($"Dialogue Project '{_currentProject.projectName}' saved successfully.");
         }
     }
 }
