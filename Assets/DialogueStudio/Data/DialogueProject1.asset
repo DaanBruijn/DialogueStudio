@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe5e26cf1ee1a274cbb303b433e7518f, type: 3}
   m_Name: DialogueProject1
   m_EditorClassIdentifier: Assembly-CSharp::DialogueStudio.DialogueProject
-  projectName: DialogueProject
+  projectName: DialogueProject1
   projectVersion: 1
   dialogueScenes:
-  - sceneName: PeePee
+  - sceneName: 1
     character1:
       characterName: 
       characterSprite: {fileID: 0}

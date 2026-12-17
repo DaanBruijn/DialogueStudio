@@ -369,15 +369,15 @@ namespace DialogueStudio
             if (_currentProject == null)
             {
                 _projectNameLabel.text = "No Project Open";
-                _projectStatusLabel.text = "Not Saved";
+                _projectStatusLabel.text = "";
                 return;
             }
 
             // - Display the active project name
             _projectNameLabel.text = _currentProject.projectName;
 
-            // - Display the current save status
-            _projectStatusLabel.text = _hasUnsavedChanges ? "Unsaved Changes" : "All Changes Saved";
+            // - Only display a status when changes are unsaved
+            _projectStatusLabel.text = _hasUnsavedChanges ? "Unsaved Changes" : "";
         }
         
         private void MarkProjectDirty()
