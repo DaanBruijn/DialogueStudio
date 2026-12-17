@@ -1,11 +1,15 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using System.IO;
 
 namespace DialogueStudio
 {
     public class DialogueStudioWindow : EditorWindow
     {
+        // - Currently active dialogue project
+        private DialogueProject _currentProject;
+        
         // - Constants
         private const float MIN_WINDOW_WIDTH = 900f;
         private const float MIN_WINDOW_HEIGHT = 600f;
@@ -60,6 +64,7 @@ namespace DialogueStudio
             // - Buttons for the Header
             Button newButton = new Button();
             newButton.text = "New";
+            newButton.clicked += CreateNewProject;
             header.Add(newButton);
             
             Button saveButton = new Button();
@@ -229,6 +234,48 @@ namespace DialogueStudio
             container.Add(label);
 
             return container;
+        }
+        
+        private void SetCurrentProject(DialogueProject project)
+        {
+            // - Assign the active project
+            _currentProject = project;
+
+            // - Update the window title
+            titleContent = new GUIContent(_currentProject != null ? _currentProject.projectName : "Dialogue Studio");
+
+            // - Refresh the interface
+            rootVisualElement.MarkDirtyRepaint();
+        }
+        
+        private void CreateNewProject()
+        {
+            // - Ask the user where to save the new project
+            string assetPath = EditorUtility.SaveFilePanelInProject("Create Dialogue Project", "NewDialogueProject", "asset", "Choose a location for your new Dialogue Project.");
+
+            // - Stop if the user cancels - (WHY DID I NOT ADD THIS BEFORE)
+            if (string.IsNullOrEmpty(assetPath))
+                return;
+
+            // - Prevent overwriting an existing asset
+            if (File.Exists(assetPath))
+            {
+                EditorUtility.DisplayDialog("Project Already Exists", "A project with this name already exists.", "OK");
+                return;
+            }
+
+            // - Create a new Dialogue Project asset
+            DialogueProject newProject = ScriptableObject.CreateInstance<DialogueProject>();
+        
+            newProject.projectName = Path.GetFileNameWithoutExtension(assetPath);
+        
+            AssetDatabase.CreateAsset(newProject, assetPath);
+            AssetDatabase.SaveAssets();
+        
+            SetCurrentProject(newProject);
+            Selection.activeObject = newProject;
+        
+            AssetDatabase.Refresh();
         }
     }
 }
