@@ -26,5 +26,20 @@ namespace DialogueStudio
         // - Text settings
         public Color textColor = Color.white;
         public int fontSize = 24;
+        
+        public DialogueSceneData()
+        {
+            // - Create the first character
+            character1 = new DialogueCharacterData();
+
+            // - Set the first character
+            character1.characterPosition = CharacterPosition.Left;
+
+            // - Create the second character
+            character2 = new DialogueCharacterData();
+
+            // - Set the second character
+            character2.characterPosition = CharacterPosition.Right;
+        }
     }
 }

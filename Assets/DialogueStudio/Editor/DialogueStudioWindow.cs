@@ -260,6 +260,9 @@ namespace DialogueStudio
         {
             // - Assign the active project
             _currentProject = project;
+            
+            // - Ensure the project has valid dialogue data
+            EnsureProjectData();
 
             // - Reset the unsaved changes status
             _hasUnsavedChanges = false;
@@ -401,6 +404,51 @@ namespace DialogueStudio
 
             // - Ask the user wether unsaved changes can be discarted
             return EditorUtility.DisplayDialog("Unsaved Changes", "This project contains unsaved changes. Do you want to continue without saving?", "Discard Changes", "Cancel");
+        }
+        
+        private void EnsureProjectData()
+        {
+            // - Check if a project is active
+            if (_currentProject == null)
+                return;
+
+            // - Initialize the dialogue scene list if necessary
+            if (_currentProject.dialogueScenes == null)
+                _currentProject.dialogueScenes = new System.Collections.Generic.List<DialogueSceneData>();
+
+            // - Create a default dialogue scene if none exists
+            if (_currentProject.dialogueScenes.Count == 0)
+            {
+                DialogueSceneData newScene = new DialogueSceneData();
+                newScene.sceneName = "Dialogue 1";
+
+                _currentProject.dialogueScenes.Add(newScene);
+
+                // - Mark the project as modified
+                EditorUtility.SetDirty(_currentProject);
+                _hasUnsavedChanges = true;
+            }
+
+            // - Initialize missing character data
+            DialogueSceneData currentScene = _currentProject.dialogueScenes[0];
+
+            if (currentScene.character1 == null)
+            {
+                currentScene.character1 = new DialogueCharacterData();
+                currentScene.character1.characterPosition = CharacterPosition.Left;
+
+                EditorUtility.SetDirty(_currentProject);
+                _hasUnsavedChanges = true;
+            }
+
+            if (currentScene.character2 == null)
+            {
+                currentScene.character2 = new DialogueCharacterData();
+                currentScene.character2.characterPosition = CharacterPosition.Right;
+
+                EditorUtility.SetDirty(_currentProject);
+                _hasUnsavedChanges = true;
+            }
         }
     }
 }
