@@ -1,0 +1,234 @@
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace DialogueStudio
+{
+    public class DialogueStudioWindow : EditorWindow
+    {
+        // - Constants
+        private const float MIN_WINDOW_WIDTH = 900f;
+        private const float MIN_WINDOW_HEIGHT = 600f;
+
+        private const float LEFT_PANEL_WIDTH = 200f;
+        private const float RIGHT_PANEL_WIDTH = 260f;
+
+        // - Opens Dialogue Studio through the Unity Tools menu
+        [MenuItem("Tools/Dialogue Studio")]
+        public static void OpenWindow()
+        {
+            // - Get or create the Dialogue Studio window
+            DialogueStudioWindow window = GetWindow<DialogueStudioWindow>();
+            
+            window.titleContent = new GUIContent("Dialogue Studio");
+            window.minSize = new Vector2(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
+        }
+
+        // - Build the editor interface
+        public void CreateGUI()
+        {
+            // - Get the root element of the window
+            VisualElement root = rootVisualElement;
+            root.Clear();
+            
+            root.style.paddingLeft = 10;
+            root.style.paddingRight = 10;
+            root.style.paddingTop = 10;
+            root.style.paddingBottom = 10;
+
+            // - Build the main interface
+            BuildHeader(root);
+            BuildMainLayout(root);
+        }
+
+        // - Build the top toolbar
+        private void BuildHeader(VisualElement root)
+        {
+            VisualElement header = new VisualElement();
+
+            header.style.flexDirection = FlexDirection.Row;
+            header.style.alignItems = Align.Center;
+            header.style.height = 45;
+            header.style.marginBottom = 10;
+            
+            Label title = new Label("Dialogue Studio");
+            title.style.fontSize = 20;
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            title.style.flexGrow = 1;
+            header.Add(title);
+            
+            // - Buttons for the Header
+            Button newButton = new Button();
+            newButton.text = "New";
+            header.Add(newButton);
+            
+            Button saveButton = new Button();
+            saveButton.text = "Save";
+            header.Add(saveButton);
+            
+            Button loadButton = new Button();
+            loadButton.text = "Load";
+            header.Add(loadButton);
+
+            root.Add(header);
+        }
+
+        // - Build the three main editor panels
+        private void BuildMainLayout(VisualElement root)
+        {
+            VisualElement mainLayout = new VisualElement();
+
+            mainLayout.style.flexDirection = FlexDirection.Row;
+            mainLayout.style.flexGrow = 1;
+
+            // - left panel
+            VisualElement leftPanel = CreatePanel("Project", LEFT_PANEL_WIDTH);
+            BuildLeftPanel(leftPanel);
+
+            // - center panel
+            VisualElement centerPanel = CreatePanel("Preview", -1);
+            centerPanel.style.flexGrow = 1;
+            BuildCenterPanel(centerPanel);
+
+            // - right panel
+            VisualElement rightPanel = CreatePanel("Inspector", RIGHT_PANEL_WIDTH);
+            BuildRightPanel(rightPanel);
+
+            // - Add panels to main layout
+            mainLayout.Add(leftPanel);
+            mainLayout.Add(centerPanel);
+            mainLayout.Add(rightPanel);
+            root.Add(mainLayout);
+            
+        }
+
+        // - reusable panel
+        private VisualElement CreatePanel(string panelName, float panelWidth)
+        {
+            VisualElement panel = new VisualElement();
+
+            // - panel width
+            if (panelWidth > 0)
+                panel.style.width = panelWidth;
+
+            // - panel background
+            panel.style.backgroundColor = new Color(0.18f, 0.18f, 0.18f);
+
+            // - panel spacing
+            panel.style.paddingLeft = 10;
+            panel.style.paddingRight = 10;
+            panel.style.paddingTop = 10;
+            panel.style.paddingBottom = 10;
+
+            panel.style.marginRight = 5;
+            panel.style.marginLeft = 5;
+
+            // - panel title
+            Label title = new Label(panelName);
+            title.style.fontSize = 15;
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            title.style.marginBottom = 12;
+            panel.Add(title);
+
+            return panel;
+        }
+
+        // - Build the left asset browser
+        private void BuildLeftPanel(VisualElement panel)
+        {
+            // - Scene section
+            AddSectionTitle(panel, "Scenes");
+            panel.Add(CreatePlaceholder("Intro Scene"));
+            panel.Add(CreatePlaceholder("Test 1"));
+            panel.Add(CreatePlaceholder("Test 2"));
+
+            // - Character section
+            AddSectionTitle(panel, "Characters");
+            panel.Add(CreatePlaceholder("+ Import Character"));
+            panel.Add(CreatePlaceholder("Character 1"));
+            panel.Add(CreatePlaceholder("Character "));
+
+            // - Preset section
+            AddSectionTitle(panel, "Presets");
+            panel.Add(CreatePlaceholder("Dialogue Styles"));
+            panel.Add(CreatePlaceholder("Animation Presets"));
+        }
+
+        // - Build the central preview
+        private void BuildCenterPanel(VisualElement panel)
+        {
+            // - Preview title
+            Label previewTitle = new Label("Dialogue Preview");
+            previewTitle.style.marginBottom = 10;
+            panel.Add(previewTitle);
+
+            // - Create preview area
+            VisualElement preview = new VisualElement();
+            preview.style.flexGrow = 1;
+            preview.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f);
+            preview.style.justifyContent = Justify.Center;
+            preview.style.alignItems = Align.Center;
+
+            // - Add preview placeholder
+            Label placeholder = new Label("Dialogue Preview");
+            placeholder.style.fontSize = 22;
+            placeholder.style.color = Color.white;
+            preview.Add(placeholder);
+            panel.Add(preview);
+        }
+
+        // - Build the right inspector panel
+        private void BuildRightPanel(VisualElement panel)
+        {
+            // - Character settings
+            AddSectionTitle(panel, "Character Settings");
+            panel.Add(CreatePlaceholder("Character Selection"));
+            panel.Add(CreatePlaceholder("Position"));
+            panel.Add(CreatePlaceholder("Scale"));
+            panel.Add(CreatePlaceholder("Expression"));
+
+            // - Dialogue box settings
+            AddSectionTitle(panel, "Dialogue Box");
+            panel.Add(CreatePlaceholder("Frame Style"));
+            panel.Add(CreatePlaceholder("Background Color"));
+            panel.Add(CreatePlaceholder("Opacity"));
+
+            // - Text settings
+            AddSectionTitle(panel, "Text Settings");
+            panel.Add(CreatePlaceholder("Font"));
+            panel.Add(CreatePlaceholder("Font Size"));
+            panel.Add(CreatePlaceholder("Text Color"));
+        }
+
+        // - reusable section title
+        private void AddSectionTitle(VisualElement parent, string sectionName)
+        {
+            Label title = new Label(sectionName);
+            title.style.fontSize = 13;
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            title.style.marginTop = 12;
+            title.style.marginBottom = 5;
+            parent.Add(title);
+        }
+
+        // - temporary placeholder element
+        private VisualElement CreatePlaceholder(string text)
+        {
+            VisualElement container = new VisualElement();
+
+            container.style.backgroundColor = new Color(0.25f, 0.25f, 0.25f);
+
+            container.style.paddingLeft = 8;
+            container.style.paddingRight = 8;
+            container.style.paddingTop = 7;
+            container.style.paddingBottom = 7;
+            container.style.marginBottom = 4;
+
+            Label label = new Label(text);
+            label.style.fontSize = 11;
+            container.Add(label);
+
+            return container;
+        }
+    }
+}
