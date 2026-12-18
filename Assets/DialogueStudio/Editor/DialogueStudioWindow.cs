@@ -680,6 +680,7 @@ namespace DialogueStudio
             return _currentProject.dialogueScenes[_selectedSceneIndex];
         }
         
+        
         private void RefreshSceneList()
         {
             if (_sceneListContainer == null)
@@ -687,20 +688,27 @@ namespace DialogueStudio
 
             _sceneListContainer.Clear();
 
-            AddSectionTitle(_sceneListContainer, "Scenes");
-            
-            if (_currentProject != null && _currentProject.dialogueScenes != null && _currentProject.dialogueScenes.Count > 0)
-            {
-                Button renameButton = new Button(() => RenameScene(_selectedSceneIndex));
-                renameButton.text = "Rename Selected Scene";
-                _sceneListContainer.Add(renameButton);
-            }
-            
+            AddSectionTitle(_sceneListContainer, "Scene Settings");
+
+            bool hasScenes = _currentProject != null && _currentProject.dialogueScenes != null && _currentProject.dialogueScenes.Count > 0;
+
             Button addSceneButton = new Button(CreateNewScene);
             addSceneButton.text = "+ Add Scene";
             _sceneListContainer.Add(addSceneButton);
 
-            if (_currentProject == null || _currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
+            Button renameButton = new Button(() => RenameScene(_selectedSceneIndex));
+            renameButton.text = "Rename Selected Scene";
+            renameButton.SetEnabled(hasScenes);
+            _sceneListContainer.Add(renameButton);
+
+            Button deleteButton = new Button(() => DeleteScene(_selectedSceneIndex));
+            deleteButton.text = "Delete Selected Scene";
+            deleteButton.SetEnabled(hasScenes);
+            _sceneListContainer.Add(deleteButton);
+
+            AddSectionTitle(_sceneListContainer, "Scenes");
+
+            if (!hasScenes)
             {
                 _sceneListContainer.Add(CreatePlaceholder("No scenes available"));
                 return;
@@ -717,12 +725,14 @@ namespace DialogueStudio
                 sceneButton.text = sceneName;
 
                 if (sceneIndex == _selectedSceneIndex)
+                {
                     sceneButton.style.unityFontStyleAndWeight = FontStyle.Bold;
+                }
 
                 _sceneListContainer.Add(sceneButton);
             }
         }
-
+        
         private void SelectScene(int index)
         {
             if (_currentProject == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
@@ -779,6 +789,33 @@ namespace DialogueStudio
                 }
             );
         }
+        
+        private void DeleteScene(int index)
+        {
+            if (_currentProject == null || _currentProject.dialogueScenes == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
+                return;
 
+            if (_currentProject.dialogueScenes.Count <= 1)
+            {
+                EditorUtility.DisplayDialog("Cannot Delete Scene", "A Dialogue Project must contain at least one scene.", "OK");
+                return;
+            }
+
+            DialogueSceneData scene = _currentProject.dialogueScenes[index];
+            bool confirmDelete = EditorUtility.DisplayDialog("Delete Scene", $"Are you sure you want to delete '{scene.sceneName}'?", "Delete", "Cancel");
+
+            if (!confirmDelete)
+                return;
+
+            _currentProject.dialogueScenes.RemoveAt(index);
+            _selectedSceneIndex = Mathf.Clamp(_selectedSceneIndex, 0, _currentProject.dialogueScenes.Count - 1);
+
+            MarkProjectDirty();
+
+            RefreshSceneList();
+            RefreshCharacterEditor();
+            RefreshDialogueEditor();
+            RefreshPreview();
+        }
     }
 }

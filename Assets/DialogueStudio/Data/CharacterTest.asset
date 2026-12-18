@@ -53,22 +53,3 @@ MonoBehaviour:
     dialogueBoxOpacity: 0.85
     textColor: {r: 1, g: 1, b: 1, a: 1}
     fontSize: 24
-  - sceneName: Dialogue 3
-    character1:
-      characterName: 
-      characterSprite: {fileID: 0}
-      profilePicture: {fileID: 0}
-      characterPosition: 0
-      characterScale: 1
-    character2:
-      characterName: 
-      characterSprite: {fileID: 0}
-      profilePicture: {fileID: 0}
-      characterPosition: 1
-      characterScale: 1
-    speakerName: 
-    dialogueText: PP
-    dialogueBoxColor: {r: 0, g: 0, b: 0, a: 1}
-    dialogueBoxOpacity: 0.85
-    textColor: {r: 1, g: 1, b: 1, a: 1}
-    fontSize: 24
