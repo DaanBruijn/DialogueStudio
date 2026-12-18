@@ -20,11 +20,14 @@ namespace DialogueStudio
         // - Project information displayed in Header
         private Label _projectNameLabel;
         private Label _projectStatusLabel;
+        private Label _speakerNamePreview;
+        private Label _dialogueTextPreview;
         private VisualElement _projectInfoContainer;
         private VisualElement _characterEditorContainer;
         private VisualElement _dialogueEditorContainer;
         private VisualElement _previewContainer;
         private VisualElement _sceneListContainer;
+        private VisualElement _dialogueBoxPreview;
         private Image _character1PreviewImage;
         private Image _character2PreviewImage;
         private int _selectedSceneIndex;
@@ -205,6 +208,41 @@ namespace DialogueStudio
             _character2PreviewImage.style.height = 320;
             
             panel.Add(_previewContainer);
+            _previewContainer.style.position = Position.Relative;
+            
+            // - Temp Dialogue Box
+            BuildDialogueBoxPreview();
+            _previewContainer.Add(_dialogueBoxPreview);
+        }
+        
+        private void BuildDialogueBoxPreview()
+        {
+            _dialogueBoxPreview = new VisualElement();
+
+            _dialogueBoxPreview.style.position = Position.Absolute;
+            _dialogueBoxPreview.style.left = 20;
+            _dialogueBoxPreview.style.right = 20;
+            _dialogueBoxPreview.style.bottom = 20;
+            _dialogueBoxPreview.style.height = 140;
+            _dialogueBoxPreview.style.backgroundColor = new Color(0f, 0f, 0f, 0.85f);
+            _dialogueBoxPreview.style.paddingLeft = 15;
+            _dialogueBoxPreview.style.paddingRight = 15;
+            _dialogueBoxPreview.style.paddingTop = 10;
+            _dialogueBoxPreview.style.paddingBottom = 10;
+
+            _speakerNamePreview = new Label("Speaker Name");
+            _speakerNamePreview.style.fontSize = 18;
+            _speakerNamePreview.style.unityFontStyleAndWeight = FontStyle.Bold;
+            _speakerNamePreview.style.color = Color.white;
+
+            _dialogueTextPreview = new Label("Dialogue text will appear here.");
+            _dialogueTextPreview.style.fontSize = 16;
+            _dialogueTextPreview.style.color = Color.white;
+            _dialogueTextPreview.style.whiteSpace = WhiteSpace.Normal;
+            _dialogueTextPreview.style.marginTop = 8;
+
+            _dialogueBoxPreview.Add(_speakerNamePreview);
+            _dialogueBoxPreview.Add(_dialogueTextPreview);
         }
         
         private void BuildRightPanel(VisualElement panel)
@@ -566,28 +604,28 @@ namespace DialogueStudio
         
         private void RefreshPreview()
         {
-            if (_previewContainer == null || _character1PreviewImage == null || _character2PreviewImage == null)
+            if (_previewContainer == null || _character1PreviewImage == null || _character2PreviewImage == null || _dialogueBoxPreview == null)
                 return;
-            
-            _previewContainer.Clear();
-            
             if (_currentProject == null || _currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
                 return;
-            
+
             DialogueSceneData currentScene = GetCurrentScene();
 
             if (currentScene == null)
                 return;
-            
+
+            _speakerNamePreview.text = string.IsNullOrWhiteSpace(currentScene.speakerName) ? "Speaker" : currentScene.speakerName;
+            _dialogueTextPreview.text = string.IsNullOrWhiteSpace(currentScene.dialogueText) ? "Dialogue text will appear here." : currentScene.dialogueText;
+
             if (currentScene.character1 == null || currentScene.character2 == null)
                 return;
-            
+
             _character1PreviewImage.sprite = currentScene.character1.characterSprite;
             _character2PreviewImage.sprite = currentScene.character2.characterSprite;
-            
+
             _character1PreviewImage.style.display = currentScene.character1.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
-            _character2PreviewImage.style.display =currentScene.character2.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
-            
+            _character2PreviewImage.style.display = currentScene.character2.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+
             if (currentScene.character1.characterPosition == CharacterPosition.Right && currentScene.character2.characterPosition == CharacterPosition.Left)
             {
                 _previewContainer.Add(_character2PreviewImage);
@@ -598,6 +636,8 @@ namespace DialogueStudio
                 _previewContainer.Add(_character1PreviewImage);
                 _previewContainer.Add(_character2PreviewImage);
             }
+
+            _previewContainer.Add(_dialogueBoxPreview);
         }
         
         private VisualElement CreateCharacterEditor(string characterTitle, DialogueCharacterData characterData)
