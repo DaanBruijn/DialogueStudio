@@ -29,8 +29,8 @@ MonoBehaviour:
       characterPosition: 1
       characterScale: 1
     speakerName: Daan
-    dialogueText: Hey! Everything alright?
-    dialogueBoxColor: {r: 0, g: 0, b: 0, a: 1}
+    dialogueText: Hey! I love you!
+    dialogueBoxColor: {r: 0.09011214, g: 0.254717, b: 0.0986771, a: 1}
     dialogueBoxOpacity: 0.85
     textColor: {r: 1, g: 1, b: 1, a: 1}
     fontSize: 24
@@ -48,8 +48,8 @@ MonoBehaviour:
       characterPosition: 1
       characterScale: 1
     speakerName: Bella
-    dialogueText: No... not really
-    dialogueBoxColor: {r: 0, g: 0, b: 0, a: 1}
+    dialogueText: I love you more!
+    dialogueBoxColor: {r: 0.3679245, g: 0.11974902, b: 0.35375857, a: 1}
     dialogueBoxOpacity: 0.85
     textColor: {r: 1, g: 1, b: 1, a: 1}
     fontSize: 24

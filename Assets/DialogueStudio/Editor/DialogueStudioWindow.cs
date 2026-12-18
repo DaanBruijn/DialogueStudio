@@ -520,17 +520,13 @@ namespace DialogueStudio
             
             if (_currentProject == null)
             {
-                _dialogueEditorContainer.Add(
-                    CreatePlaceholder("Open a Dialogue Project to edit dialogue.")
-                );
+                _dialogueEditorContainer.Add(CreatePlaceholder("Open a Dialogue Project to edit dialogue."));
                 return;
             }
             
             if (_currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
             {
-                _dialogueEditorContainer.Add(
-                    CreatePlaceholder("No Dialogue Scene available.")
-                );
+                _dialogueEditorContainer.Add(CreatePlaceholder("No Dialogue Scene available."));
                 return;
             }
             
@@ -563,6 +559,18 @@ namespace DialogueStudio
             });
 
             _dialogueEditorContainer.Add(dialogueTextField);
+            
+            ColorField dialogueBoxColorField = new ColorField("Dialogue Box Color");
+            dialogueBoxColorField.value = currentScene.dialogueBoxColor;
+
+            dialogueBoxColorField.RegisterValueChangedCallback(evt =>
+            {
+                currentScene.dialogueBoxColor = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            _dialogueEditorContainer.Add(dialogueBoxColorField);
         }
         
         private void RefreshCharacterEditor()
@@ -610,6 +618,8 @@ namespace DialogueStudio
                 return;
 
             DialogueSceneData currentScene = GetCurrentScene();
+            
+            _dialogueBoxPreview.style.backgroundColor = new Color(currentScene.dialogueBoxColor.r, currentScene.dialogueBoxColor.g, currentScene.dialogueBoxColor.b, currentScene.dialogueBoxOpacity);
 
             if (currentScene == null)
                 return;
