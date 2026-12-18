@@ -38,7 +38,10 @@ namespace DialogueStudio
 
         private const float LEFT_PANEL_WIDTH = 200f;
         private const float RIGHT_PANEL_WIDTH = 260f;
-
+        
+        /// <summary>
+        /// - Window Initialization
+        /// </summary>
         // - Opens Dialogue Studio through the Unity Tools menu
         [MenuItem("Tools/Dialogue Studio")]
         public static void OpenWindow()
@@ -64,6 +67,9 @@ namespace DialogueStudio
             BuildMainLayout(root);
         }
         
+        /// <summary>
+        /// - UI Layout
+        /// </summary>
         private void BuildHeader(VisualElement root)
         {
             VisualElement header = new VisualElement();
@@ -214,36 +220,6 @@ namespace DialogueStudio
             _previewContainer.Add(_dialogueBoxPreview);
         }
         
-        private void BuildDialogueBoxPreview()
-        {
-            _dialogueBoxPreview = new VisualElement();
-
-            _dialogueBoxPreview.style.position = Position.Absolute;
-            _dialogueBoxPreview.style.left = 20;
-            _dialogueBoxPreview.style.right = 20;
-            _dialogueBoxPreview.style.bottom = 20;
-            _dialogueBoxPreview.style.height = 140;
-            _dialogueBoxPreview.style.backgroundColor = new Color(0f, 0f, 0f, 0.85f);
-            _dialogueBoxPreview.style.paddingLeft = 15;
-            _dialogueBoxPreview.style.paddingRight = 15;
-            _dialogueBoxPreview.style.paddingTop = 10;
-            _dialogueBoxPreview.style.paddingBottom = 10;
-
-            _speakerNamePreview = new Label("Speaker Name");
-            _speakerNamePreview.style.fontSize = 18;
-            _speakerNamePreview.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _speakerNamePreview.style.color = Color.white;
-
-            _dialogueTextPreview = new Label("Dialogue text will appear here.");
-            _dialogueTextPreview.style.fontSize = 16;
-            _dialogueTextPreview.style.color = Color.white;
-            _dialogueTextPreview.style.whiteSpace = WhiteSpace.Normal;
-            _dialogueTextPreview.style.marginTop = 8;
-
-            _dialogueBoxPreview.Add(_speakerNamePreview);
-            _dialogueBoxPreview.Add(_dialogueTextPreview);
-        }
-        
         private void BuildRightPanel(VisualElement panel)
         {
             ScrollView inspectorScrollView = new ScrollView(ScrollViewMode.Vertical);
@@ -272,6 +248,36 @@ namespace DialogueStudio
             inspectorScrollView.Add(CreatePlaceholder("Text Color"));
             
             panel.Add(inspectorScrollView);
+        }
+        
+        private void BuildDialogueBoxPreview()
+        {
+            _dialogueBoxPreview = new VisualElement();
+
+            _dialogueBoxPreview.style.position = Position.Absolute;
+            _dialogueBoxPreview.style.left = 20;
+            _dialogueBoxPreview.style.right = 20;
+            _dialogueBoxPreview.style.bottom = 20;
+            _dialogueBoxPreview.style.height = 140;
+            _dialogueBoxPreview.style.backgroundColor = new Color(0f, 0f, 0f, 0.85f);
+            _dialogueBoxPreview.style.paddingLeft = 15;
+            _dialogueBoxPreview.style.paddingRight = 15;
+            _dialogueBoxPreview.style.paddingTop = 10;
+            _dialogueBoxPreview.style.paddingBottom = 10;
+
+            _speakerNamePreview = new Label("Speaker Name");
+            _speakerNamePreview.style.fontSize = 18;
+            _speakerNamePreview.style.unityFontStyleAndWeight = FontStyle.Bold;
+            _speakerNamePreview.style.color = Color.white;
+
+            _dialogueTextPreview = new Label("Dialogue text will appear here.");
+            _dialogueTextPreview.style.fontSize = 16;
+            _dialogueTextPreview.style.color = Color.white;
+            _dialogueTextPreview.style.whiteSpace = WhiteSpace.Normal;
+            _dialogueTextPreview.style.marginTop = 8;
+
+            _dialogueBoxPreview.Add(_speakerNamePreview);
+            _dialogueBoxPreview.Add(_dialogueTextPreview);
         }
         
         private void AddSectionTitle(VisualElement parent, string sectionName)
@@ -305,30 +311,10 @@ namespace DialogueStudio
             return container;
         }
         
-        // - Centralizes project switching so the UI and preview stay in sync.
-        private void SetCurrentProject(DialogueProject project)
-        {
-            _currentProject = project;
-            
-            _selectedSceneIndex = 0;
-            
-            _hasUnsavedChanges = false;
-            
-            EnsureProjectData();
-            _savedProjectSnapshot = _currentProject != null ? EditorJsonUtility.ToJson(_currentProject) : null;
-            
-            titleContent = new GUIContent(_currentProject != null ? _currentProject.projectName : "Dialogue Studio");
-            
-            UpdateProjectStatus();
-            
-            RefreshCharacterEditor();
-            RefreshPreview();
-            RefreshDialogueEditor();
-            RefreshSceneList();
-            
-            rootVisualElement.MarkDirtyRepaint();
-        }
-        
+        /// <summary>
+        /// - Project Management
+        /// </summary>
+        // - Centralizes project switching
         private void CreateNewProject()
         {
             if (!ConfirmDiscardUnsavedChanges())
@@ -358,26 +344,6 @@ namespace DialogueStudio
             AssetDatabase.Refresh();
         }
         
-        private void SaveCurrentProject()
-        {
-            if (_currentProject == null)
-            {
-                EditorUtility.DisplayDialog("No Project Open", "There is no active Dialogue Project to save.", "OK");
-                return;
-            }
-
-            EditorUtility.SetDirty(_currentProject);
-            AssetDatabase.SaveAssets();
-
-            _savedProjectSnapshot = EditorJsonUtility.ToJson(_currentProject);
-
-            _hasUnsavedChanges = false;
-
-            UpdateProjectStatus();
-
-            Debug.Log($"Dialogue Project '{_currentProject.projectName}' saved successfully.");
-        }
-        
         private void LoadProject()
         {
             if (!ConfirmDiscardUnsavedChanges())
@@ -404,26 +370,47 @@ namespace DialogueStudio
             Debug.Log($"Dialogue Project '{loadedProject.projectName}' loaded successfully.");
         }
         
-        private void UpdateProjectStatus()
+        private void SaveCurrentProject()
         {
             if (_currentProject == null)
             {
-                _projectNameLabel.text = "No Project Open";
-                _projectStatusLabel.text = "";
+                EditorUtility.DisplayDialog("No Project Open", "There is no active Dialogue Project to save.", "OK");
                 return;
             }
-            
-            _projectNameLabel.text = _currentProject.projectName;
-            _projectStatusLabel.text = _hasUnsavedChanges ? "Unsaved Changes" : "";
+
+            EditorUtility.SetDirty(_currentProject);
+            AssetDatabase.SaveAssets();
+
+            _savedProjectSnapshot = EditorJsonUtility.ToJson(_currentProject);
+
+            _hasUnsavedChanges = false;
+
+            UpdateProjectStatus();
+
+            Debug.Log($"Dialogue Project '{_currentProject.projectName}' saved successfully.");
         }
         
-        private void MarkProjectDirty()
+        private void SetCurrentProject(DialogueProject project)
         {
-            if (_currentProject == null)
-                return;
+            _currentProject = project;
             
-            _hasUnsavedChanges = true;
+            _selectedSceneIndex = 0;
+            
+            _hasUnsavedChanges = false;
+            
+            EnsureProjectData();
+            _savedProjectSnapshot = _currentProject != null ? EditorJsonUtility.ToJson(_currentProject) : null;
+            
+            titleContent = new GUIContent(_currentProject != null ? _currentProject.projectName : "Dialogue Studio");
+            
             UpdateProjectStatus();
+            
+            RefreshCharacterEditor();
+            RefreshPreview();
+            RefreshDialogueEditor();
+            RefreshSceneList();
+            
+            rootVisualElement.MarkDirtyRepaint();
         }
         
         private bool ConfirmDiscardUnsavedChanges()
@@ -456,53 +443,323 @@ namespace DialogueStudio
             return true;
         }
         
-        // - Creates the minimum scene and character data needed by the editors and preview.
-        private void EnsureProjectData()
+        private void MarkProjectDirty()
         {
             if (_currentProject == null)
                 return;
             
+            _hasUnsavedChanges = true;
+            UpdateProjectStatus();
+        }
+        
+        private void UpdateProjectStatus()
+        {
+            if (_currentProject == null)
+            {
+                _projectNameLabel.text = "No Project Open";
+                _projectStatusLabel.text = "";
+                return;
+            }
+            
+            _projectNameLabel.text = _currentProject.projectName;
+            _projectStatusLabel.text = _hasUnsavedChanges ? "Unsaved Changes" : "";
+        }
+        
+        /// <summary>
+        /// - Scene Management
+        /// </summary>
+        // - Creates the minimum scene and character data needed by the editors and preview.
+        private void CreateNewScene()
+        {
+            if (_currentProject == null)
+                return;
+
             if (_currentProject.dialogueScenes == null)
                 _currentProject.dialogueScenes = new System.Collections.Generic.List<DialogueSceneData>();
-            
-            if (_currentProject.dialogueScenes.Count == 0)
-            {
-                DialogueSceneData newScene = new DialogueSceneData();
-                newScene.sceneName = "Dialogue 1";
 
-                _currentProject.dialogueScenes.Add(newScene);
-                
-                EditorUtility.SetDirty(_currentProject);
-                _hasUnsavedChanges = true;
+            DialogueSceneData newScene = new DialogueSceneData();
+
+            newScene.sceneName = $"Dialogue {_currentProject.dialogueScenes.Count + 1}";
+
+            _currentProject.dialogueScenes.Add(newScene);
+            _selectedSceneIndex = _currentProject.dialogueScenes.Count - 1;
+
+            MarkProjectDirty();
+
+            RefreshSceneList();
+            RefreshCharacterEditor();
+            RefreshDialogueEditor();
+            RefreshPreview();
+        }
+        
+        private void RenameScene(int index)
+        {
+            if (_currentProject == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
+                return;
+
+            DialogueSceneData scene = _currentProject.dialogueScenes[index];
+
+            EditorInputDialog.Show("Rename Scene", "Enter a new scene name:", scene.sceneName, newName => 
+                {
+                    if (string.IsNullOrWhiteSpace(newName))
+                        return;
+
+                    scene.sceneName = newName.Trim();
+
+                    MarkProjectDirty();
+                    RefreshSceneList();
+                }
+            );
+        }
+        
+        private void DeleteScene(int index)
+        {
+            if (_currentProject == null || _currentProject.dialogueScenes == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
+                return;
+
+            if (_currentProject.dialogueScenes.Count <= 1)
+            {
+                EditorUtility.DisplayDialog("Cannot Delete Scene", "A Dialogue Project must contain at least one scene.", "OK");
+                return;
             }
-            
-            DialogueSceneData currentScene = _currentProject.dialogueScenes[0];
 
-            if (currentScene.character1 == null)
+            DialogueSceneData scene = _currentProject.dialogueScenes[index];
+            bool confirmDelete = EditorUtility.DisplayDialog("Delete Scene", $"Are you sure you want to delete '{scene.sceneName}'?", "Delete", "Cancel");
+
+            if (!confirmDelete)
+                return;
+
+            _currentProject.dialogueScenes.RemoveAt(index);
+            _selectedSceneIndex = Mathf.Clamp(_selectedSceneIndex, 0, _currentProject.dialogueScenes.Count - 1);
+
+            MarkProjectDirty();
+
+            RefreshSceneList();
+            RefreshCharacterEditor();
+            RefreshDialogueEditor();
+            RefreshPreview();
+        }
+        
+        private void SelectScene(int index)
+        {
+            if (_currentProject == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
+                return;
+
+            _selectedSceneIndex = index;
+
+            RefreshSceneList();
+            RefreshCharacterEditor();
+            RefreshDialogueEditor();
+            RefreshPreview();
+        }
+        
+        private DialogueSceneData GetCurrentScene()
+        {
+            if (_currentProject == null || _currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
+                return null;
+
+            _selectedSceneIndex = Mathf.Clamp(_selectedSceneIndex, 0, _currentProject.dialogueScenes.Count - 1);
+
+            return _currentProject.dialogueScenes[_selectedSceneIndex];
+        }
+        
+        private void RefreshSceneList()
+        {
+            if (_sceneListContainer == null)
+                return;
+
+            _sceneListContainer.Clear();
+
+            AddSectionTitle(_sceneListContainer, "Scene Settings");
+
+            bool hasScenes = _currentProject != null && _currentProject.dialogueScenes != null && _currentProject.dialogueScenes.Count > 0;
+
+            Button addSceneButton = new Button(CreateNewScene);
+            addSceneButton.text = "+ Add Scene";
+            _sceneListContainer.Add(addSceneButton);
+
+            Button renameButton = new Button(() => RenameScene(_selectedSceneIndex));
+            renameButton.text = "Rename Selected Scene";
+            renameButton.SetEnabled(hasScenes);
+            _sceneListContainer.Add(renameButton);
+
+            Button deleteButton = new Button(() => DeleteScene(_selectedSceneIndex));
+            deleteButton.text = "Delete Selected Scene";
+            deleteButton.SetEnabled(hasScenes);
+            _sceneListContainer.Add(deleteButton);
+
+            AddSectionTitle(_sceneListContainer, "Scenes");
+
+            if (!hasScenes)
             {
-                currentScene.character1 = new DialogueCharacterData();
-                currentScene.character1.characterPosition = CharacterPosition.Left;
-
-                EditorUtility.SetDirty(_currentProject);
-                _hasUnsavedChanges = true;
+                _sceneListContainer.Add(CreatePlaceholder("No scenes available"));
+                return;
             }
 
-            if (currentScene.character2 == null)
+            for (int i = 0; i < _currentProject.dialogueScenes.Count; i++)
             {
-                currentScene.character2 = new DialogueCharacterData();
-                currentScene.character2.characterPosition = CharacterPosition.Right;
+                int sceneIndex = i;
+                DialogueSceneData scene = _currentProject.dialogueScenes[i];
 
-                EditorUtility.SetDirty(_currentProject);
-                _hasUnsavedChanges = true;
+                string sceneName = string.IsNullOrWhiteSpace(scene.sceneName) ? $"Dialogue {i + 1}" : scene.sceneName;
+
+                Button sceneButton = new Button(() => SelectScene(sceneIndex));
+                sceneButton.text = sceneName;
+
+                if (sceneIndex == _selectedSceneIndex)
+                {
+                    sceneButton.style.unityFontStyleAndWeight = FontStyle.Bold;
+                }
+
+                _sceneListContainer.Add(sceneButton);
             }
         }
         
+        /// <summary>
+        /// - Character Editor
+        /// </summary>
         private void BuildCharacterEditor()
         {
             _characterEditorContainer = new VisualElement();
             RefreshCharacterEditor();
         }
         
+        private VisualElement CreateCharacterEditor(string characterTitle, DialogueCharacterData characterData)
+        {
+            VisualElement characterContainer = new VisualElement();
+            
+            AddSectionTitle(characterContainer, characterTitle);
+            
+            TextField characterNameField = new TextField("Character Name");
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
+            characterNameField.value = characterData.characterName ?? "";
+
+            characterNameField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.characterName = evt.newValue;
+                MarkProjectDirty();
+            });
+
+            characterContainer.Add(characterNameField);
+            
+            ObjectField characterSpriteField = new ObjectField("Character Sprite");
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
+            characterSpriteField.objectType = typeof(Sprite);
+            characterSpriteField.allowSceneObjects = false;
+            characterSpriteField.value = characterData.characterSprite;
+
+            characterSpriteField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.characterSprite = evt.newValue as Sprite;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(characterSpriteField);
+            
+            ObjectField profilePictureField = new ObjectField("Profile Picture");
+            characterNameField.style.flexDirection = FlexDirection.Column;
+            characterNameField.style.minWidth = 0;
+            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
+            profilePictureField.objectType = typeof(Sprite);
+            profilePictureField.allowSceneObjects = false;
+            profilePictureField.value = characterData.profilePicture;
+
+            profilePictureField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.profilePicture = evt.newValue as Sprite;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(profilePictureField);
+            
+            Slider characterScaleField = new Slider("Character Scale", 0.1f, 3f);
+            characterScaleField.value = characterData.characterScale;
+
+            characterScaleField.showInputField = true;
+
+            characterScaleField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.characterScale = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(characterScaleField);
+            
+            Slider positionXField = new Slider("Position X", 0f, 100f);
+            positionXField.value = characterData.positionX;
+            positionXField.showInputField = true;
+
+            positionXField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.positionX = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(positionXField);
+
+            Slider positionYField = new Slider("Position Y", 0f, 100f);
+            positionYField.value = characterData.positionY;
+            positionYField.showInputField = true;
+
+            positionYField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.positionY = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(positionYField);
+            return characterContainer;
+        }
+        
+        private void RefreshCharacterEditor()
+        {
+            if (_characterEditorContainer == null)
+                return;
+            
+            _characterEditorContainer.Clear();
+            
+            AddSectionTitle(_characterEditorContainer, "Character Settings");
+            
+            if (_currentProject == null)
+            {
+                _characterEditorContainer.Add(CreatePlaceholder("Open a Dialogue Project to edit characters."));
+                return;
+            }
+            
+            if (_currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
+            {
+                _characterEditorContainer.Add(CreatePlaceholder("No Dialogue Scene available."));
+                return;
+            }
+            
+            DialogueSceneData currentScene = GetCurrentScene();
+
+            if (currentScene == null)
+                return;
+            
+            if (currentScene.character1 == null || currentScene.character2 == null)
+            {
+                EnsureProjectData();
+                currentScene = GetCurrentScene();
+            }
+
+            _characterEditorContainer.Add(CreateCharacterEditor("Character 1", currentScene.character1));
+            _characterEditorContainer.Add(new VisualElement { style = { height = 12 } });
+            _characterEditorContainer.Add(CreateCharacterEditor("Character 2", currentScene.character2));
+        }
+        
+        /// <summary>
+        /// - Dialogue Editor
+        /// </summary>
         private void BuildDialogueEditor()
         {
             _dialogueEditorContainer = new VisualElement();
@@ -615,43 +872,9 @@ namespace DialogueStudio
             _dialogueEditorContainer.Add(fontSizeField);
         }
         
-        private void RefreshCharacterEditor()
-        {
-            if (_characterEditorContainer == null)
-                return;
-            
-            _characterEditorContainer.Clear();
-            
-            AddSectionTitle(_characterEditorContainer, "Character Settings");
-            
-            if (_currentProject == null)
-            {
-                _characterEditorContainer.Add(CreatePlaceholder("Open a Dialogue Project to edit characters."));
-                return;
-            }
-            
-            if (_currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
-            {
-                _characterEditorContainer.Add(CreatePlaceholder("No Dialogue Scene available."));
-                return;
-            }
-            
-            DialogueSceneData currentScene = GetCurrentScene();
-
-            if (currentScene == null)
-                return;
-            
-            if (currentScene.character1 == null || currentScene.character2 == null)
-            {
-                EnsureProjectData();
-                currentScene = GetCurrentScene();
-            }
-
-            _characterEditorContainer.Add(CreateCharacterEditor("Character 1", currentScene.character1));
-            _characterEditorContainer.Add(new VisualElement { style = { height = 12 } });
-            _characterEditorContainer.Add(CreateCharacterEditor("Character 2", currentScene.character2));
-        }
-        
+        /// <summary>
+        /// -Preview Management
+        /// </summary>
         private void RefreshPreview()
         {
             if (_previewContainer == null || _character1PreviewImage == null || _character2PreviewImage == null || _dialogueBoxPreview == null)
@@ -698,248 +921,47 @@ namespace DialogueStudio
             _previewContainer.Add(_dialogueBoxPreview);
         }
         
-        private VisualElement CreateCharacterEditor(string characterTitle, DialogueCharacterData characterData)
-        {
-            VisualElement characterContainer = new VisualElement();
-            
-            AddSectionTitle(characterContainer, characterTitle);
-            
-            TextField characterNameField = new TextField("Character Name");
-            characterNameField.style.flexDirection = FlexDirection.Column;
-            characterNameField.style.minWidth = 0;
-            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
-            characterNameField.value = characterData.characterName ?? "";
-
-            characterNameField.RegisterValueChangedCallback(evt =>
-            {
-                characterData.characterName = evt.newValue;
-                MarkProjectDirty();
-            });
-
-            characterContainer.Add(characterNameField);
-            
-            ObjectField characterSpriteField = new ObjectField("Character Sprite");
-            characterNameField.style.flexDirection = FlexDirection.Column;
-            characterNameField.style.minWidth = 0;
-            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
-            characterSpriteField.objectType = typeof(Sprite);
-            characterSpriteField.allowSceneObjects = false;
-            characterSpriteField.value = characterData.characterSprite;
-
-            characterSpriteField.RegisterValueChangedCallback(evt =>
-            {
-                characterData.characterSprite = evt.newValue as Sprite;
-                MarkProjectDirty();
-                RefreshPreview();
-            });
-
-            characterContainer.Add(characterSpriteField);
-            
-            ObjectField profilePictureField = new ObjectField("Profile Picture");
-            characterNameField.style.flexDirection = FlexDirection.Column;
-            characterNameField.style.minWidth = 0;
-            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
-            profilePictureField.objectType = typeof(Sprite);
-            profilePictureField.allowSceneObjects = false;
-            profilePictureField.value = characterData.profilePicture;
-
-            profilePictureField.RegisterValueChangedCallback(evt =>
-            {
-                characterData.profilePicture = evt.newValue as Sprite;
-                MarkProjectDirty();
-                RefreshPreview();
-            });
-
-            characterContainer.Add(profilePictureField);
-            
-            Slider characterScaleField = new Slider("Character Scale", 0.1f, 3f);
-            characterScaleField.value = characterData.characterScale;
-
-            characterScaleField.showInputField = true;
-
-            characterScaleField.RegisterValueChangedCallback(evt =>
-            {
-                characterData.characterScale = evt.newValue;
-                MarkProjectDirty();
-                RefreshPreview();
-            });
-
-            characterContainer.Add(characterScaleField);
-            
-            Slider positionXField = new Slider("Position X", 0f, 100f);
-            positionXField.value = characterData.positionX;
-            positionXField.showInputField = true;
-
-            positionXField.RegisterValueChangedCallback(evt =>
-            {
-                characterData.positionX = evt.newValue;
-                MarkProjectDirty();
-                RefreshPreview();
-            });
-
-            characterContainer.Add(positionXField);
-
-            Slider positionYField = new Slider("Position Y", 0f, 100f);
-            positionYField.value = characterData.positionY;
-            positionYField.showInputField = true;
-
-            positionYField.RegisterValueChangedCallback(evt =>
-            {
-                characterData.positionY = evt.newValue;
-                MarkProjectDirty();
-                RefreshPreview();
-            });
-
-            characterContainer.Add(positionYField);
-            return characterContainer;
-        }
-        
-        private DialogueSceneData GetCurrentScene()
-        {
-            if (_currentProject == null || _currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
-                return null;
-
-            _selectedSceneIndex = Mathf.Clamp(_selectedSceneIndex, 0, _currentProject.dialogueScenes.Count - 1);
-
-            return _currentProject.dialogueScenes[_selectedSceneIndex];
-        }
-        
-        
-        private void RefreshSceneList()
-        {
-            if (_sceneListContainer == null)
-                return;
-
-            _sceneListContainer.Clear();
-
-            AddSectionTitle(_sceneListContainer, "Scene Settings");
-
-            bool hasScenes = _currentProject != null && _currentProject.dialogueScenes != null && _currentProject.dialogueScenes.Count > 0;
-
-            Button addSceneButton = new Button(CreateNewScene);
-            addSceneButton.text = "+ Add Scene";
-            _sceneListContainer.Add(addSceneButton);
-
-            Button renameButton = new Button(() => RenameScene(_selectedSceneIndex));
-            renameButton.text = "Rename Selected Scene";
-            renameButton.SetEnabled(hasScenes);
-            _sceneListContainer.Add(renameButton);
-
-            Button deleteButton = new Button(() => DeleteScene(_selectedSceneIndex));
-            deleteButton.text = "Delete Selected Scene";
-            deleteButton.SetEnabled(hasScenes);
-            _sceneListContainer.Add(deleteButton);
-
-            AddSectionTitle(_sceneListContainer, "Scenes");
-
-            if (!hasScenes)
-            {
-                _sceneListContainer.Add(CreatePlaceholder("No scenes available"));
-                return;
-            }
-
-            for (int i = 0; i < _currentProject.dialogueScenes.Count; i++)
-            {
-                int sceneIndex = i;
-                DialogueSceneData scene = _currentProject.dialogueScenes[i];
-
-                string sceneName = string.IsNullOrWhiteSpace(scene.sceneName) ? $"Dialogue {i + 1}" : scene.sceneName;
-
-                Button sceneButton = new Button(() => SelectScene(sceneIndex));
-                sceneButton.text = sceneName;
-
-                if (sceneIndex == _selectedSceneIndex)
-                {
-                    sceneButton.style.unityFontStyleAndWeight = FontStyle.Bold;
-                }
-
-                _sceneListContainer.Add(sceneButton);
-            }
-        }
-        
-        private void SelectScene(int index)
-        {
-            if (_currentProject == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
-                return;
-
-            _selectedSceneIndex = index;
-
-            RefreshSceneList();
-            RefreshCharacterEditor();
-            RefreshDialogueEditor();
-            RefreshPreview();
-        }
-        
-        private void CreateNewScene()
+        /// <summary>
+        /// - Data Initilialization
+        /// </summary>
+        private void EnsureProjectData()
         {
             if (_currentProject == null)
                 return;
-
+            
             if (_currentProject.dialogueScenes == null)
                 _currentProject.dialogueScenes = new System.Collections.Generic.List<DialogueSceneData>();
-
-            DialogueSceneData newScene = new DialogueSceneData();
-
-            newScene.sceneName = $"Dialogue {_currentProject.dialogueScenes.Count + 1}";
-
-            _currentProject.dialogueScenes.Add(newScene);
-            _selectedSceneIndex = _currentProject.dialogueScenes.Count - 1;
-
-            MarkProjectDirty();
-
-            RefreshSceneList();
-            RefreshCharacterEditor();
-            RefreshDialogueEditor();
-            RefreshPreview();
-        }
-        
-        
-        private void RenameScene(int index)
-        {
-            if (_currentProject == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
-                return;
-
-            DialogueSceneData scene = _currentProject.dialogueScenes[index];
-
-            EditorInputDialog.Show("Rename Scene", "Enter a new scene name:", scene.sceneName, newName => 
-                {
-                    if (string.IsNullOrWhiteSpace(newName))
-                        return;
-
-                    scene.sceneName = newName.Trim();
-
-                    MarkProjectDirty();
-                    RefreshSceneList();
-                }
-            );
-        }
-        
-        private void DeleteScene(int index)
-        {
-            if (_currentProject == null || _currentProject.dialogueScenes == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
-                return;
-
-            if (_currentProject.dialogueScenes.Count <= 1)
+            
+            if (_currentProject.dialogueScenes.Count == 0)
             {
-                EditorUtility.DisplayDialog("Cannot Delete Scene", "A Dialogue Project must contain at least one scene.", "OK");
-                return;
+                DialogueSceneData newScene = new DialogueSceneData();
+                newScene.sceneName = "Dialogue 1";
+
+                _currentProject.dialogueScenes.Add(newScene);
+                
+                EditorUtility.SetDirty(_currentProject);
+                _hasUnsavedChanges = true;
+            }
+            
+            DialogueSceneData currentScene = _currentProject.dialogueScenes[0];
+
+            if (currentScene.character1 == null)
+            {
+                currentScene.character1 = new DialogueCharacterData();
+                currentScene.character1.characterPosition = CharacterPosition.Left;
+
+                EditorUtility.SetDirty(_currentProject);
+                _hasUnsavedChanges = true;
             }
 
-            DialogueSceneData scene = _currentProject.dialogueScenes[index];
-            bool confirmDelete = EditorUtility.DisplayDialog("Delete Scene", $"Are you sure you want to delete '{scene.sceneName}'?", "Delete", "Cancel");
+            if (currentScene.character2 == null)
+            {
+                currentScene.character2 = new DialogueCharacterData();
+                currentScene.character2.characterPosition = CharacterPosition.Right;
 
-            if (!confirmDelete)
-                return;
-
-            _currentProject.dialogueScenes.RemoveAt(index);
-            _selectedSceneIndex = Mathf.Clamp(_selectedSceneIndex, 0, _currentProject.dialogueScenes.Count - 1);
-
-            MarkProjectDirty();
-
-            RefreshSceneList();
-            RefreshCharacterEditor();
-            RefreshDialogueEditor();
-            RefreshPreview();
+                EditorUtility.SetDirty(_currentProject);
+                _hasUnsavedChanges = true;
+            }
         }
     }
 }
