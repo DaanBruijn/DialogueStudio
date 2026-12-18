@@ -586,6 +586,34 @@ namespace DialogueStudio
             });
 
             _dialogueEditorContainer.Add(dialogueBoxOpacityField);
+            
+            // - Text Color
+            ColorField textColorField = new ColorField("Text Color");
+            textColorField.value = currentScene.textColor;
+
+            textColorField.RegisterValueChangedCallback(evt =>
+            {
+                currentScene.textColor = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            _dialogueEditorContainer.Add(textColorField);
+            
+            // - Text size
+            IntegerField fontSizeField = new IntegerField("Font Size");
+            fontSizeField.value = currentScene.fontSize;
+            fontSizeField.value = Mathf.Clamp(fontSizeField.value, 0, 72);
+
+            fontSizeField.RegisterValueChangedCallback(evt =>
+            {
+                currentScene.fontSize = Mathf.Clamp(evt.newValue, 0, 72);
+                fontSizeField.SetValueWithoutNotify(currentScene.fontSize);
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            _dialogueEditorContainer.Add(fontSizeField);
         }
         
         private void RefreshCharacterEditor()
@@ -633,12 +661,17 @@ namespace DialogueStudio
                 return;
 
             DialogueSceneData currentScene = GetCurrentScene();
-            
-            _dialogueBoxPreview.style.backgroundColor = new Color(currentScene.dialogueBoxColor.r, currentScene.dialogueBoxColor.g, currentScene.dialogueBoxColor.b, currentScene.dialogueBoxOpacity);
-
             if (currentScene == null)
                 return;
 
+            _dialogueBoxPreview.style.backgroundColor = new Color(currentScene.dialogueBoxColor.r, currentScene.dialogueBoxColor.g, currentScene.dialogueBoxColor.b, currentScene.dialogueBoxOpacity);
+            
+            _speakerNamePreview.style.color = currentScene.textColor;
+            _dialogueTextPreview.style.color = currentScene.textColor;
+            
+            _speakerNamePreview.style.fontSize = currentScene.fontSize;
+            _dialogueTextPreview.style.fontSize = currentScene.fontSize;
+            
             _speakerNamePreview.text = string.IsNullOrWhiteSpace(currentScene.speakerName) ? "Speaker" : currentScene.speakerName;
             _dialogueTextPreview.text = string.IsNullOrWhiteSpace(currentScene.dialogueText) ? "Dialogue text will appear here." : currentScene.dialogueText;
 
