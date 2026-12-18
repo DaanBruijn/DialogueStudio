@@ -15,7 +15,7 @@ MonoBehaviour:
   projectName: CharacterTest
   projectVersion: 1
   dialogueScenes:
-  - sceneName: Dialogue 1
+  - sceneName: Dialogue 10
     character1:
       characterName: Daan
       characterSprite: {fileID: 21300000, guid: 1b8b1cc0359dc2944ab30041f3a390bf, type: 3}
@@ -34,7 +34,7 @@ MonoBehaviour:
     dialogueBoxOpacity: 0.85
     textColor: {r: 1, g: 1, b: 1, a: 1}
     fontSize: 24
-  - sceneName: Dialogue 2
+  - sceneName: Dialogue 20
     character1:
       characterName: Daan
       characterSprite: {fileID: 21300000, guid: 1b8b1cc0359dc2944ab30041f3a390bf, type: 3}

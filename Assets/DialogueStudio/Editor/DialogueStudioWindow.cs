@@ -689,6 +689,13 @@ namespace DialogueStudio
 
             AddSectionTitle(_sceneListContainer, "Scenes");
             
+            if (_currentProject != null && _currentProject.dialogueScenes != null && _currentProject.dialogueScenes.Count > 0)
+            {
+                Button renameButton = new Button(() => RenameScene(_selectedSceneIndex));
+                renameButton.text = "Rename Selected Scene";
+                _sceneListContainer.Add(renameButton);
+            }
+            
             Button addSceneButton = new Button(CreateNewScene);
             addSceneButton.text = "+ Add Scene";
             _sceneListContainer.Add(addSceneButton);
@@ -751,5 +758,27 @@ namespace DialogueStudio
             RefreshDialogueEditor();
             RefreshPreview();
         }
+        
+        
+        private void RenameScene(int index)
+        {
+            if (_currentProject == null || index < 0 || index >= _currentProject.dialogueScenes.Count)
+                return;
+
+            DialogueSceneData scene = _currentProject.dialogueScenes[index];
+
+            EditorInputDialog.Show("Rename Scene", "Enter a new scene name:", scene.sceneName, newName => 
+                {
+                    if (string.IsNullOrWhiteSpace(newName))
+                        return;
+
+                    scene.sceneName = newName.Trim();
+
+                    MarkProjectDirty();
+                    RefreshSceneList();
+                }
+            );
+        }
+
     }
 }
