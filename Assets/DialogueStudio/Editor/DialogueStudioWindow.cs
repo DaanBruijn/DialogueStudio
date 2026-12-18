@@ -560,6 +560,7 @@ namespace DialogueStudio
 
             _dialogueEditorContainer.Add(dialogueTextField);
             
+            // - Color
             ColorField dialogueBoxColorField = new ColorField("Dialogue Box Color");
             dialogueBoxColorField.value = currentScene.dialogueBoxColor;
 
@@ -571,6 +572,20 @@ namespace DialogueStudio
             });
 
             _dialogueEditorContainer.Add(dialogueBoxColorField);
+            
+            // - Opacity
+            Slider dialogueBoxOpacityField = new Slider("Dialogue Box Opacity", 0f, 1f);
+            dialogueBoxOpacityField.value = currentScene.dialogueBoxOpacity;
+            dialogueBoxOpacityField.showInputField = true;
+
+            dialogueBoxOpacityField.RegisterValueChangedCallback(evt =>
+            {
+                currentScene.dialogueBoxOpacity = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            _dialogueEditorContainer.Add(dialogueBoxOpacityField);
         }
         
         private void RefreshCharacterEditor()
