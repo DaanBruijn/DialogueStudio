@@ -39,7 +39,7 @@ namespace DialogueStudio
             character2 = new DialogueCharacterData();
 
             // - Set the second character
-            character2.characterPosition = CharacterPosition.Right;
+            character2.positionX = 75f;
         }
     }
 }

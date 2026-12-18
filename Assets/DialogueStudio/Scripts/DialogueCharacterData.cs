@@ -18,6 +18,11 @@ namespace DialogueStudio
 
         // - Character scale
         public float characterScale = 1f;
+        [Range(0f, 100f)]
+        public float positionX = 25f;
+
+        [Range(0f, 100f)]
+        public float positionY = 50f;
     }
 
     // - Available character positions

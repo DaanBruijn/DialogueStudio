@@ -191,19 +191,18 @@ namespace DialogueStudio
             _previewContainer = new VisualElement();
             _previewContainer.style.flexGrow = 1;
             _previewContainer.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f);
-            _previewContainer.style.flexDirection = FlexDirection.Row;
-            _previewContainer.style.justifyContent = Justify.SpaceBetween;
-            _previewContainer.style.alignItems = Align.FlexEnd;
             _previewContainer.style.paddingLeft = 30;
             _previewContainer.style.paddingRight = 30;
             
             _character1PreviewImage = new Image();
             _character1PreviewImage.scaleMode = ScaleMode.ScaleToFit;
+            _character1PreviewImage.style.position = Position.Absolute;
             _character1PreviewImage.style.width = 180;
             _character1PreviewImage.style.height = 320;
             
             _character2PreviewImage = new Image();
             _character2PreviewImage.scaleMode = ScaleMode.ScaleToFit;
+            _character2PreviewImage.style.position = Position.Absolute;
             _character2PreviewImage.style.width = 180;
             _character2PreviewImage.style.height = 320;
             
@@ -661,17 +660,18 @@ namespace DialogueStudio
                 return;
 
             DialogueSceneData currentScene = GetCurrentScene();
+
             if (currentScene == null)
                 return;
 
             _dialogueBoxPreview.style.backgroundColor = new Color(currentScene.dialogueBoxColor.r, currentScene.dialogueBoxColor.g, currentScene.dialogueBoxColor.b, currentScene.dialogueBoxOpacity);
-            
+
             _speakerNamePreview.style.color = currentScene.textColor;
             _dialogueTextPreview.style.color = currentScene.textColor;
-            
+
             _speakerNamePreview.style.fontSize = currentScene.fontSize;
             _dialogueTextPreview.style.fontSize = currentScene.fontSize;
-            
+
             _speakerNamePreview.text = string.IsNullOrWhiteSpace(currentScene.speakerName) ? "Speaker" : currentScene.speakerName;
             _dialogueTextPreview.text = string.IsNullOrWhiteSpace(currentScene.dialogueText) ? "Dialogue text will appear here." : currentScene.dialogueText;
 
@@ -681,20 +681,20 @@ namespace DialogueStudio
             _character1PreviewImage.sprite = currentScene.character1.characterSprite;
             _character2PreviewImage.sprite = currentScene.character2.characterSprite;
 
+            _character1PreviewImage.style.scale = new Scale(new Vector3(currentScene.character1.characterScale, currentScene.character1.characterScale, 1f));
+            _character2PreviewImage.style.scale = new Scale(new Vector3(currentScene.character2.characterScale, currentScene.character2.characterScale, 1f));
+
+            _character1PreviewImage.style.left = Length.Percent(currentScene.character1.positionX);
+            _character1PreviewImage.style.bottom = Length.Percent(currentScene.character1.positionY);
+
+            _character2PreviewImage.style.left = Length.Percent(currentScene.character2.positionX);
+            _character2PreviewImage.style.bottom = Length.Percent(currentScene.character2.positionY);
+
             _character1PreviewImage.style.display = currentScene.character1.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
             _character2PreviewImage.style.display = currentScene.character2.characterSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
 
-            if (currentScene.character1.characterPosition == CharacterPosition.Right && currentScene.character2.characterPosition == CharacterPosition.Left)
-            {
-                _previewContainer.Add(_character2PreviewImage);
-                _previewContainer.Add(_character1PreviewImage);
-            }
-            else
-            {
-                _previewContainer.Add(_character1PreviewImage);
-                _previewContainer.Add(_character2PreviewImage);
-            }
-
+            _previewContainer.Add(_character1PreviewImage);
+            _previewContainer.Add(_character2PreviewImage);
             _previewContainer.Add(_dialogueBoxPreview);
         }
         
@@ -752,19 +752,45 @@ namespace DialogueStudio
 
             characterContainer.Add(profilePictureField);
             
-            EnumField characterPositionField = new EnumField("Character Position", characterData.characterPosition);
-            characterNameField.style.flexDirection = FlexDirection.Column;
-            characterNameField.style.minWidth = 0;
-            characterNameField.labelElement.style.whiteSpace = WhiteSpace.Normal;
+            Slider characterScaleField = new Slider("Character Scale", 0.1f, 3f);
+            characterScaleField.value = characterData.characterScale;
 
-            characterPositionField.RegisterValueChangedCallback(evt =>
+            characterScaleField.showInputField = true;
+
+            characterScaleField.RegisterValueChangedCallback(evt =>
             {
-                characterData.characterPosition = (CharacterPosition)evt.newValue;
+                characterData.characterScale = evt.newValue;
                 MarkProjectDirty();
                 RefreshPreview();
             });
 
-            characterContainer.Add(characterPositionField);
+            characterContainer.Add(characterScaleField);
+            
+            Slider positionXField = new Slider("Position X", 0f, 100f);
+            positionXField.value = characterData.positionX;
+            positionXField.showInputField = true;
+
+            positionXField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.positionX = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(positionXField);
+
+            Slider positionYField = new Slider("Position Y", 0f, 100f);
+            positionYField.value = characterData.positionY;
+            positionYField.showInputField = true;
+
+            positionYField.RegisterValueChangedCallback(evt =>
+            {
+                characterData.positionY = evt.newValue;
+                MarkProjectDirty();
+                RefreshPreview();
+            });
+
+            characterContainer.Add(positionYField);
             return characterContainer;
         }
         
