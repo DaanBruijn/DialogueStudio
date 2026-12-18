@@ -28,6 +28,7 @@ namespace DialogueStudio
         private Image _character1PreviewImage;
         private Image _character2PreviewImage;
         private int _selectedSceneIndex;
+        private string _savedProjectSnapshot;
         
         private const float MIN_WINDOW_WIDTH = 900f;
         private const float MIN_WINDOW_HEIGHT = 600f;
@@ -277,6 +278,7 @@ namespace DialogueStudio
             _hasUnsavedChanges = false;
             
             EnsureProjectData();
+            _savedProjectSnapshot = _currentProject != null ? EditorJsonUtility.ToJson(_currentProject) : null;
             
             titleContent = new GUIContent(_currentProject != null ? _currentProject.projectName : "Dialogue Studio");
             
@@ -326,14 +328,16 @@ namespace DialogueStudio
                 EditorUtility.DisplayDialog("No Project Open", "There is no active Dialogue Project to save.", "OK");
                 return;
             }
-            
+
             EditorUtility.SetDirty(_currentProject);
             AssetDatabase.SaveAssets();
-            
+
+            _savedProjectSnapshot = EditorJsonUtility.ToJson(_currentProject);
+
             _hasUnsavedChanges = false;
-            
+
             UpdateProjectStatus();
-            
+
             Debug.Log($"Dialogue Project '{_currentProject.projectName}' saved successfully.");
         }
         
@@ -389,8 +393,30 @@ namespace DialogueStudio
         {
             if (!_hasUnsavedChanges)
                 return true;
-            
-            return EditorUtility.DisplayDialog("Unsaved Changes", "This project contains unsaved changes. Do you want to continue without saving?", "Discard Changes", "Cancel");
+
+            bool discardChanges = EditorUtility.DisplayDialog("Unsaved Changes", "This project contains unsaved changes. Do you want to continue without saving?", "Discard Changes", "Cancel");
+
+            if (!discardChanges)
+                return false;
+
+            if (!string.IsNullOrEmpty(_savedProjectSnapshot))
+            {
+                EditorJsonUtility.FromJsonOverwrite(_savedProjectSnapshot, _currentProject);
+
+                _hasUnsavedChanges = false;
+
+                EnsureProjectData();
+
+                UpdateProjectStatus();
+                RefreshCharacterEditor();
+                RefreshDialogueEditor();
+                RefreshPreview();
+                RefreshSceneList();
+
+                rootVisualElement.MarkDirtyRepaint();
+            }
+
+            return true;
         }
         
         // - Creates the minimum scene and character data needed by the editors and preview.
@@ -662,6 +688,10 @@ namespace DialogueStudio
             _sceneListContainer.Clear();
 
             AddSectionTitle(_sceneListContainer, "Scenes");
+            
+            Button addSceneButton = new Button(CreateNewScene);
+            addSceneButton.text = "+ Add Scene";
+            _sceneListContainer.Add(addSceneButton);
 
             if (_currentProject == null || _currentProject.dialogueScenes == null || _currentProject.dialogueScenes.Count == 0)
             {
@@ -692,6 +722,29 @@ namespace DialogueStudio
                 return;
 
             _selectedSceneIndex = index;
+
+            RefreshSceneList();
+            RefreshCharacterEditor();
+            RefreshDialogueEditor();
+            RefreshPreview();
+        }
+        
+        private void CreateNewScene()
+        {
+            if (_currentProject == null)
+                return;
+
+            if (_currentProject.dialogueScenes == null)
+                _currentProject.dialogueScenes = new System.Collections.Generic.List<DialogueSceneData>();
+
+            DialogueSceneData newScene = new DialogueSceneData();
+
+            newScene.sceneName = $"Dialogue {_currentProject.dialogueScenes.Count + 1}";
+
+            _currentProject.dialogueScenes.Add(newScene);
+            _selectedSceneIndex = _currentProject.dialogueScenes.Count - 1;
+
+            MarkProjectDirty();
 
             RefreshSceneList();
             RefreshCharacterEditor();
